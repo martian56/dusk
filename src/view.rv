@@ -84,16 +84,16 @@ fun render(ed: Ed, f: Frame) {
     for y in range(buf.h) {
         fill_row(buf, 0, buf.w, y, bg)
     }
-    let panel_h = min(12, buf.h / 3) if ed.show_panel and len(ed.panel) > 0 else 0
+    let panel_h = min(12, buf.h div 3) if ed.show_panel and len(ed.panel) > 0 else 0
     let docked = ed.plug.panels
     let has_right = docked.any(p => p.spec.dock == "right") and buf.w >= 60
     let has_bottom = docked.any(
         p => p.spec.dock == "bottom" or (p.spec.dock == "right" and buf.w < 60),
     )
-    let right_w = min(60, buf.w * 2 / 5) if has_right else 0
-    let bottom_h = min(14, buf.h / 3) if has_bottom else 0
+    let right_w = min(60, buf.w * 2 div 5) if has_right else 0
+    let bottom_h = min(14, buf.h div 3) if has_bottom else 0
     let body_h = max(1, buf.h - 3 - panel_h - bottom_h)
-    let side_w = min(34, max(22, buf.w / 5)) if ed.show_tree and buf.w >= 60 else 0
+    let side_w = min(34, max(22, buf.w div 5)) if ed.show_tree and buf.w >= 60 else 0
     let d = ed.doc()
     let digits = "${len(d.lines)}".length()
     var gutter = 0 if ed.cfg.numbers == "off" else max(3, digits) + 2
@@ -464,13 +464,13 @@ fun draw_docked(ed: Ed, buf: Buffer, right_w: int, body_h: int, bottom_y: int, b
     }
     var y = 1
     for k in range(len(right)) {
-        let h = body_h / len(right) + (body_h % len(right) if k == len(right) - 1 else 0)
+        let h = body_h div len(right) + (body_h % len(right) if k == len(right) - 1 else 0)
         rects[right[k]] = (buf.w - right_w, y, right_w, h)
         y += h
     }
     var x = 0
     for k in range(len(bottom)) {
-        let w = buf.w / len(bottom) + (buf.w % len(bottom) if k == len(bottom) - 1 else 0)
+        let w = buf.w div len(bottom) + (buf.w % len(bottom) if k == len(bottom) - 1 else 0)
         rects[bottom[k]] = (x, bottom_y, w, bottom_h)
         x += w
     }
@@ -503,7 +503,7 @@ fun draw_plugin_panel(ed: Ed, buf: Buffer, i: int, x: int, y: int, w: int, h: in
         buf.set(x, yy, t.g("border.v"), border)
     }
     let cw = w - 2
-    let rows = layout(p, cw, h - 1, now_millis() / 100)
+    let rows = layout(p, cw, h - 1, now_millis() div 100)
     for r in range(len(rows)) {
         let row = rows[r]
         let ry = y + 1 + r
@@ -559,7 +559,7 @@ fun draw_status(ed: Ed, buf: Buffer, y: int) {
     fill_row(buf, 0, buf.w, y, bar)
     let (label, color) = mode_label(ed)
     let lname = ed.langs[d.lang].name if d.lang >= 0 else "text"
-    let pct = 100 * (d.row + 1) / len(d.lines)
+    let pct = 100 * (d.row + 1) div len(d.lines)
     var items = ""
     for k in ed.plug.status.keys().sorted() {
         let cs = ed.plug.status.get(k).unwrap().chars()
@@ -677,7 +677,7 @@ fun draw_picker(ed: Ed, buf: Buffer) {
     let t = ed.theme
     let w = min(buf.w - 4, 90)
     let h = min(buf.h - 4, 22)
-    let x = (buf.w - w) / 2
+    let x = (buf.w - w) div 2
     let y = 2
     ed.box_x = x
     ed.box_y = y
@@ -890,8 +890,8 @@ fun wrap_line(line: str, width: int) -> list[str] {
         return out
     }
     var hang = hang_of(cs)
-    if hang > width / 2 {
-        hang = min(4, width / 4)
+    if hang > width div 2 {
+        hang = min(4, width div 4)
     }
     let pad = " " * hang
     var start = 0
@@ -923,7 +923,7 @@ fun wrap_line(line: str, width: int) -> list[str] {
 fun draw_help(ed: Ed, buf: Buffer, h: int) {
     let t = ed.theme
     let w = min(buf.w - 2, 100)
-    let x = (buf.w - w) / 2
+    let x = (buf.w - w) div 2
     draw_box(ed, buf, x, 1, w, h, "Help  (j/k or wheel to scroll, Esc to close)")
     let lines: list[str] = []
     let heads: list[bool] = []

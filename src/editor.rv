@@ -726,7 +726,7 @@ impl Ed {
 
     fun scroll_into_view(self) {
         let d = self.doc()
-        let off = min(self.cfg.scroll_off, max(0, (self.text_h - 1) / 2))
+        let off = min(self.cfg.scroll_off, max(0, (self.text_h - 1) div 2))
         if d.row < d.top + off {
             d.top = max(0, d.row - off)
         }
@@ -1503,11 +1503,11 @@ impl Ed {
             let r = count - 1 if count > 0 else len(d.lines) - 1
             self.go(r, self.first_char(min(r, len(d.lines) - 1)))
         } else if name == "half_down" {
-            d.top = min(d.top + self.text_h / 2, max(0, len(d.lines) - 1))
-            self.go_vert(d.row + self.text_h / 2)
+            d.top = min(d.top + self.text_h div 2, max(0, len(d.lines) - 1))
+            self.go_vert(d.row + self.text_h div 2)
         } else if name == "half_up" {
-            d.top = max(0, d.top - self.text_h / 2)
-            self.go_vert(d.row - self.text_h / 2)
+            d.top = max(0, d.top - self.text_h div 2)
+            self.go_vert(d.row - self.text_h div 2)
         } else if name == "page_down" {
             d.top = min(d.top + self.text_h, max(0, len(d.lines) - 1))
             self.go_vert(d.row + self.text_h)
@@ -1519,9 +1519,9 @@ impl Ed {
         } else if name == "screen_bottom" {
             self.go_vert(d.top + self.text_h - 1)
         } else if name == "screen_middle" {
-            self.go_vert(d.top + self.text_h / 2)
+            self.go_vert(d.top + self.text_h div 2)
         } else if name == "center_cursor" {
-            d.top = max(0, d.row - self.text_h / 2)
+            d.top = max(0, d.row - self.text_h div 2)
         } else if name == "paragraph_next" {
             self.go(self.para(1), 0)
         } else if name == "paragraph_prev" {
@@ -3202,8 +3202,8 @@ impl Ed {
                 } else if in_side {
                     self.tree_top = min(max(0, len(self.tree) - 1), self.tree_top + 3)
                 } else {
-                    d.top = min(d.top + 3, max(0, len(d.lines) - self.text_h / 2))
-                    let off = min(self.cfg.scroll_off, self.text_h / 2)
+                    d.top = min(d.top + 3, max(0, len(d.lines) - self.text_h div 2))
+                    let off = min(self.cfg.scroll_off, self.text_h div 2)
                     if d.row < d.top + off {
                         self.go_vert(d.top + off)
                     }
@@ -3221,7 +3221,7 @@ impl Ed {
                     self.tree_top = max(0, self.tree_top - 3)
                 } else {
                     d.top = max(0, d.top - 3)
-                    let off = min(self.cfg.scroll_off, self.text_h / 2)
+                    let off = min(self.cfg.scroll_off, self.text_h div 2)
                     if d.row >= d.top + self.text_h - off {
                         self.go_vert(d.top + self.text_h - off - 1)
                     }

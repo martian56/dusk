@@ -63,9 +63,9 @@ fun blend(a: Color, b: Color, pct: int) -> Color {
             match b {
                 case Rgb(r2, g2, b2) {
                     Color.Rgb(
-                        r1 + (r2 - r1) * pct / 100,
-                        g1 + (g2 - g1) * pct / 100,
-                        b1 + (b2 - b1) * pct / 100,
+                        r1 + (r2 - r1) * pct div 100,
+                        g1 + (g2 - g1) * pct div 100,
+                        b1 + (b2 - b1) * pct div 100,
                     )
                 }
                 case _ { a }

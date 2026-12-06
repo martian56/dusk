@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 - 2026-12-06
+
+- Builds with Raven 3.9.0, where `/` returns a float; scrolling, layout, and theme blending floor with `div`.
+- Built on plumage 0.6.0, perch 0.6.0, magpie 0.6.0, wingspan 0.3.0, and raven-toml 0.5.0.
+
 ## 0.7.2 - 2026-11-24
 
 - Alt with a letter can be bound (perch 0.5.0 reports it): `Alt+J` and `Alt+K` move the current line, and an unbound Alt key acts as Esc and then the key.
