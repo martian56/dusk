@@ -11,7 +11,7 @@ everywhere.
 
 Download a build for Linux (tar, deb, rpm) or Windows (zip, msi) from the
 [releases page](https://github.com/martian56/dusk/releases), or build it with
-Raven 3.3.0 or newer:
+Raven 3.9.0 or newer:
 
 ```
 git clone https://github.com/martian56/dusk
