@@ -154,7 +154,7 @@ fun text_rows(p: PanelState, b: Block, bi: int, w: int, from: int, to: int) -> l
 
 fun bar(value: int) -> str {
     let v = max(0, min(100, value))
-    let filled = v / 10
+    let filled = v div 10
     return "[" + "#" * filled + "-" * (10 - filled) + "] ${v}%"
 }
 
