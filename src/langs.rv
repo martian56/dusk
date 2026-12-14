@@ -335,7 +335,7 @@ fun builtin_langs() -> list[Lang] {
     js.words.set("console", BUILTIN)
     out.push(js)
 
-    let ts_kw = js_kw.copy()
+    let ts_kw = js_kw.to_list()
     for k in [
         "interface",
         "type",
@@ -501,7 +501,7 @@ fun builtin_langs() -> list[Lang] {
     c.directive = "#"
     out.push(c)
 
-    let cpp_kw = c_kw.copy()
+    let cpp_kw = c_kw.to_list()
     for k in [
         "class",
         "namespace",
@@ -533,7 +533,7 @@ fun builtin_langs() -> list[Lang] {
     ] {
         cpp_kw.push(k)
     }
-    let cpp_types = c_types.copy()
+    let cpp_types = c_types.to_list()
     for t in ["string", "vector", "map", "unordered_map", "set", "shared_ptr", "unique_ptr", "std"] {
         cpp_types.push(t)
     }

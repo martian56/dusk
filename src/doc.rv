@@ -121,7 +121,7 @@ impl Doc {
 
     // Record the state before a change so it can be undone as one step.
     fun checkpoint(self) {
-        self.undo.push(Snap(self.lines.copy(), self.row, self.col))
+        self.undo.push(Snap(self.lines.to_list(), self.row, self.col))
         if len(self.undo) > 500 {
             let _ = self.undo.remove_at(0)
         }
@@ -138,7 +138,7 @@ impl Doc {
         if len(self.undo) == 0 {
             return false
         }
-        self.redo.push(Snap(self.lines.copy(), self.row, self.col))
+        self.redo.push(Snap(self.lines.to_list(), self.row, self.col))
         let s = self.undo.pop()
         self.lines = s.lines
         self.row = s.row
@@ -162,7 +162,7 @@ impl Doc {
         if len(self.redo) == 0 {
             return false
         }
-        self.undo.push(Snap(self.lines.copy(), self.row, self.col))
+        self.undo.push(Snap(self.lines.to_list(), self.row, self.col))
         let s = self.redo.pop()
         self.lines = s.lines
         self.row = s.row
