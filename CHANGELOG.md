@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 - 2026-12-14
+
+- Builds with Raven 3.11.0, where strings count characters and dicts iterate their keys.
+- Wide characters take two cells again when placing the cursor and mapping clicks; non-ASCII letters count as word characters for motions and highlighting.
+- Opening a file with non-ASCII text no longer scans it character by character.
+- A plugin's pick answer given as a JSON integer selects the right item.
+- Built on plumage 0.7.0, perch 0.7.0, magpie 0.7.0, wingspan 0.4.0, and raven-toml 0.6.0.
+
 ## 0.8.0 - 2026-12-06
 
 - Builds with Raven 3.9.0, where `/` returns a float; scrolling, layout, and theme blending floor with `div`.
