@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 - 2026-12-15
+
+- Builds with Raven 3.12.0. Lists are copied with `to_list()`, since a `.copy()` call anywhere makes 3.12.0 fail on classes from other modules (martian56/raven#1225).
+- Built on plumage 0.8.0, perch 0.8.0, magpie 0.8.0, wingspan 0.5.0, and raven-toml 0.7.0.
+
 ## 0.9.0 - 2026-12-14
 
 - Builds with Raven 3.11.0, where strings count characters and dicts iterate their keys.

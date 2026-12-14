@@ -1327,7 +1327,7 @@ impl Ed {
     fun filter_picker(self) {
         // A plugin's list keeps its own order until the user types.
         let keep = self.picker_kind == "plugin" and self.prompt == ""
-        self.picker_shown = self.picker_items.copy() if keep else fuzzy_filter(self.prompt, self.picker_items, 500)
+        self.picker_shown = self.picker_items.to_list() if keep else fuzzy_filter(self.prompt, self.picker_items, 500)
         self.picker_sel = min(self.picker_sel, max(0, len(self.picker_shown) - 1))
     }
 
@@ -1999,7 +1999,7 @@ impl Ed {
         } else if name == "repeat_last" {
             if len(self.last_change) > 0 and not self.replaying {
                 self.replaying = true
-                for k in self.last_change.copy() {
+                for k in self.last_change.to_list() {
                     self.handle_key(k)
                 }
                 self.replaying = false
@@ -2437,7 +2437,7 @@ impl Ed {
             // The sequence went nowhere: run the shorter binding it started
             // with, if any, then handle this key on its own.
             let fallback = self.pending_cmd
-            let held = self.pending_keys.copy()
+            let held = self.pending_keys.to_list()
             self.pending = ""
             self.pending_cmd = ""
             self.pending_keys.clear()
@@ -2475,7 +2475,7 @@ impl Ed {
     fun after_command(self) {
         if self.is_recording and self.mode == "normal" and self.op == "" and self.pending == "" {
             self.is_recording = false
-            self.last_change = self.recording.copy()
+            self.last_change = self.recording.to_list()
         }
     }
 
@@ -3467,7 +3467,7 @@ impl Ed {
     fun show_plugin_log(self, name: str) {
         match self.host_named(name) {
             case Some(h) {
-                let lines: list[str] = h.log.copy()
+                let lines: list[str] = h.log.to_list()
                 if len(lines) == 0 {
                     lines.push("")
                 }
@@ -4014,7 +4014,7 @@ impl Ed {
         // Highlight what changed, against the text before the first outside
         // change (a plugin may already have set a baseline).
         if not self.plug.bases.has(d.path) {
-            self.set_base(d.path, d.lines.copy())
+            self.set_base(d.path, d.lines.to_list())
         }
         d.checkpoint()
         d.lines = fresh.lines
