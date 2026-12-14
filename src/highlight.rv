@@ -43,7 +43,7 @@ fun at(cs: list[str], i: int, s: str) -> bool {
 
 fun is_digit(c: str) -> bool = c >= "0" and c <= "9"
 
-fun is_alpha(c: str) -> bool = (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or c == "_" or c.length() > 1
+fun is_alpha(c: str) -> bool = (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or c == "_" or c.byte_len() > 1
 
 fun is_ident(l: Lang, c: str, first: bool) -> bool {
     if is_alpha(c) {

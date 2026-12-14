@@ -1,7 +1,7 @@
 from std.test import assert_eq_str, assert_eq_int, assert_true, assert_false
 from std.env import get_env
 from std.time import now_millis
-from std.sync import sleep_millis
+from std.time import sleep_millis
 from "./rpc" import obj, jstr
 from "./host" import PluginSpec, PluginProc, HostAction, start_plugin, action_text
 

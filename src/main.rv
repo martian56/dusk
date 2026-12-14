@@ -5,25 +5,14 @@
 
 from std.env import args, exit
 from std.time import now_millis
-from std.sync import sleep_millis
-from "github.com/martian56/plumage" import App, Event, Frame, Step, next, quit, run
+from std.time import sleep_millis
+from "github.com/martian56/plumage" import App, Frame, Step, next, quit, run
 from "github.com/martian56/plumage/buffer" import Buffer
 from "./editor" import Ed, new_editor
 from "./view" import render
 from "./keys" import parse_script
 
 from "./version" import VERSION
-
-fun update(ed: Ed, e: Event) -> Step[Ed] {
-    match e {
-        case KeyPress(k) { ed.handle_key(k) }
-        case Mouse(m) { ed.handle_mouse(m) }
-        case Paste(s) { ed.paste_text(s) }
-        case _ {}
-    }
-    let _ = ed.tick_if_due(now_millis())
-    return quit(ed) if ed.quit else next(ed)
-}
 
 // Without a terminal there is no tick: give plugins time to answer before
 // each frame, so a script sees their effects deterministically.
@@ -127,7 +116,23 @@ fun main() {
         return
     }
     let tick = 50 if ed.has_protocol_plugins() else 500
-    let app = App(init: () => ed, update: update, view: render, tick_ms: tick)
+    // The event type stays inferred: naming plumage's Event clashes with
+    // std.sync's Event (martian56/raven#1209).
+    let app = App(
+        init: () => ed,
+        update: (ed, e) => {
+            match e {
+                case KeyPress(k) { ed.handle_key(k) }
+                case Mouse(m) { ed.handle_mouse(m) }
+                case Paste(s) { ed.paste_text(s) }
+                case _ {}
+            }
+            let _ = ed.tick_if_due(now_millis())
+            return quit(ed) if ed.quit else next(ed)
+        },
+        view: render,
+        tick_ms: tick,
+    )
     let ok = run(app)
     ed.shutdown_plugins()
     if not ok {
