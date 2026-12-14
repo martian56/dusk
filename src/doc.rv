@@ -64,21 +64,7 @@ fun text_lines(text: str) -> list[str] {
     return lines
 }
 
-fun split_lines(text: str) -> list[str] {
-    let out: list[str] = []
-    var i = 0
-    let n = text.length()
-    var start = 0
-    while i < n {
-        if text.char_at(i) == "\n" {
-            out.push(text.substring(start, i))
-            start = i + 1
-        }
-        i += 1
-    }
-    out.push(text.substring(start, n))
-    return out
-}
+fun split_lines(text: str) -> list[str] = text.split("\n")
 
 fun open_doc(path: str, lang: int) -> Doc {
     var lines: list[str] = [""]
@@ -281,7 +267,7 @@ fun cell_col(line: str, col: int, tw: int) -> int {
     for c in range(min(col, len(cs))) {
         if cs[c] == "\t" {
             cell += tw - cell % tw
-        } else if cs[c].length() > 1 {
+        } else if cs[c].byte_len() > 1 {
             cell += max(1, width(cs[c]))
         } else {
             cell += 1

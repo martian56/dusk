@@ -145,7 +145,7 @@ fun write_loop(ob: Outbox, child: Child) {
         for line in batch {
             let ok = child.write_stdin(line)
             ob.lock.lock()
-            ob.bytes -= line.length()
+            ob.bytes -= line.byte_len()
             ob.lock.unlock()
             if not ok {
                 return
@@ -382,10 +382,10 @@ impl PluginProc {
         }
         let ob = self.outbox
         ob.lock.lock()
-        let full = ob.bytes + line.length() > MAX_OUTBOX
+        let full = ob.bytes + line.byte_len() > MAX_OUTBOX
         if not full {
             ob.lines.push(line)
-            ob.bytes += line.length()
+            ob.bytes += line.byte_len()
         }
         ob.lock.unlock()
         if full {
@@ -462,7 +462,7 @@ impl PluginProc {
         m.set("command", jstr(name))
         match params {
             case Object(fields) {
-                for (k, v) in fields {
+                for (k, v) in fields.items() {
                     m.set(k, v)
                 }
             }
@@ -492,7 +492,7 @@ impl PluginProc {
             self.note(line)
         }
         let raw = self.child.read_stdout()
-        if raw.length() + self.out.buf.length() >= MAX_INBOX {
+        if raw.byte_len() + self.out.buf.byte_len() >= MAX_INBOX {
             self.fail("flooding")
             for a in self.queued {
                 out.push(a)

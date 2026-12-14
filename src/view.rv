@@ -382,7 +382,7 @@ fun draw_text(ed: Ed, buf: Buffer, d: Doc, x0: int, gutter: int, h: int) {
             var wcells = 1
             if ch == "\t" {
                 wcells = tw - cell % tw
-            } else if ch.length() > 1 {
+            } else if ch.byte_len() > 1 {
                 wcells = max(1, width(ch))
             }
             let sx = cell - d.left
@@ -809,7 +809,7 @@ fun help_lines(ed: Ed) -> list[str] {
         out.push(mode.to_upper() + " KEYS" + (" (every mode)" if mode == "global" else ""))
         match ed.keys.get(mode) {
             case Some(tbl) {
-                for (k, v) in tbl {
+                for (k, v) in tbl.items() {
                     out.push("  ${k}${" " * max(1, 18 - k.length())}${describe(v)}")
                 }
             }
