@@ -6,7 +6,7 @@ from std.env import current_dir
 from std.process import run_with_input
 from "github.com/martian56/perch/keys" import Key, MouseEvent
 from "github.com/martian56/wingspan" import width
-from "./doc" import Doc, open_doc, clen, csub, cell_col, text_lines
+from "./doc" import Doc, open_doc, clen, csub, cell_col, text_lines, trim_ws, trim_ws_end
 from "./langs" import Lang, builtin_langs, lang_for_path, lang_named, plain_lang
 from "./config" import Config, Plugin, load_config, config_path, config_dir, SAMPLE_CONFIG
 from "./diff" import line_changes, change_counts, hunks, hunk_at, unified
@@ -718,7 +718,7 @@ impl Ed {
     fun para(self, dir: int) -> int {
         let d = self.doc()
         var r = d.row + dir
-        while r > 0 and r < len(d.lines) - 1 and d.lines[r].trim() != "" {
+        while r > 0 and r < len(d.lines) - 1 and trim_ws(d.lines[r]) != "" {
             r += dir
         }
         return max(0, min(r, len(d.lines) - 1))
@@ -830,7 +830,7 @@ impl Ed {
         // Remove one indent level at once inside leading spaces.
         let lead = csub(d.lines[d.row], 0, d.col)
         let unit = self.cfg.tab_width
-        if self.cfg.expand_tabs and lead.trim() == "" and d.col >= unit and d.col % unit == 0 {
+        if self.cfg.expand_tabs and trim_ws(lead) == "" and d.col >= unit and d.col % unit == 0 {
             let _ = d.delete_range(d.row, d.col - unit, d.row, d.col)
             d.col -= unit
             d.want = d.col
@@ -924,7 +924,7 @@ impl Ed {
         var all = true
         var indent = 1000000
         for r in range(r1, r2 + 1) {
-            let t = d.lines[r].trim()
+            let t = trim_ws(d.lines[r])
             if t == "" {
                 continue
             }
@@ -935,7 +935,7 @@ impl Ed {
         }
         for r in range(r1, r2 + 1) {
             let line = d.lines[r]
-            if line.trim() == "" {
+            if trim_ws(line) == "" {
                 continue
             }
             if all {
@@ -945,7 +945,7 @@ impl Ed {
                     rest = csub(rest, 1, clen(rest))
                 }
                 if close != "" and rest.ends_with(close) {
-                    rest = csub(rest, 0, clen(rest) - clen(close)).trim_end()
+                    rest = trim_ws_end(csub(rest, 0, clen(rest) - clen(close)))
                 }
                 d.lines[r] = csub(line, 0, f) + rest
             } else {
@@ -1257,7 +1257,7 @@ impl Ed {
                         }
                         self.mode = "normal"
                     } else if p.input == "line" {
-                        d.lines[d.row] = text.trim_end()
+                        d.lines[d.row] = trim_ws_end(text)
                         d.touched(d.row)
                     } else {
                         let row = d.row
@@ -1272,7 +1272,7 @@ impl Ed {
                     self.say("${p.name}: done")
                 } else if p.output == "insert" {
                     d.checkpoint()
-                    self.insert_text(text.trim_end())
+                    self.insert_text(trim_ws_end(text))
                     self.say("${p.name}: inserted")
                 } else if p.output == "reload" {
                     let row = d.row
@@ -1764,8 +1764,8 @@ impl Ed {
             }
             var c = d.col
             for _ in range(r1, min(r2, len(d.lines) - 1)) {
-                let left = d.lines[r1].trim_end()
-                let right = d.lines[r1 + 1].trim()
+                let left = trim_ws_end(d.lines[r1])
+                let right = trim_ws(d.lines[r1 + 1])
                 let glue = "" if right == "" or left == "" else " "
                 c = clen(left)
                 d.lines[r1] = left + glue + right
