@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0 - 2026-12-15
+
+- Builds with Raven 3.13.0. No code changes.
+- Built on plumage 0.9.0, perch 0.9.0, magpie 0.9.0, wingspan 0.6.0, and raven-toml 0.8.0.
+
 ## 0.10.0 - 2026-12-15
 
 - Builds with Raven 3.12.0. Lists are copied with `to_list()`, since a `.copy()` call anywhere makes 3.12.0 fail on classes from other modules (martian56/raven#1225).
