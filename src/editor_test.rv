@@ -149,3 +149,7 @@ fun test_alt_letters_bind_or_act_as_escape_and_key() {
     assert_eq_str(ed2.mode, "normal")
     assert_eq_str(text(ed2), "bc")
 }
+
+fun test_join_keeps_a_no_break_space() {
+    assert_eq_str(text(run_keys("a\n  \u{a0}b", "J")), "a \u{a0}b")
+}

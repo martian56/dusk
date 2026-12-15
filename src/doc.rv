@@ -54,6 +54,28 @@ fun csub(s: str, a: int, b: int) -> str {
     return out
 }
 
+// Strip ASCII whitespace only: U+00A0 and other Unicode spaces in a buffer
+// are text, and editing commands must keep them.
+fun trim_ws(s: str) -> str = trim_ws_end(trim_ws_start(s))
+
+fun trim_ws_start(s: str) -> str {
+    var a = 0
+    while a < s.byte_len() and is_ws_byte(s.byte_at(a)) {
+        a += 1
+    }
+    return s.byte_slice(a, s.byte_len())
+}
+
+fun trim_ws_end(s: str) -> str {
+    var b = s.byte_len()
+    while b > 0 and is_ws_byte(s.byte_at(b - 1)) {
+        b -= 1
+    }
+    return s.byte_slice(0, b)
+}
+
+fun is_ws_byte(b: int) -> bool = b == 32 or (b >= 9 and b <= 13)
+
 // A file's text as buffer lines: CRLF read as LF, and no empty last line for
 // the final newline, as open_doc reads it.
 fun text_lines(text: str) -> list[str] {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 - 2026-12-16
+
+- Builds with Raven 3.14.0.
+- Joining lines, toggling comments, paragraph motions and backspace over an indent keep U+00A0 and other Unicode spaces in the text. Raven 3.14 `trim` strips them, so these edits now strip ASCII whitespace only.
+- `dusk --version` and the plugin handshake report the real version; they had said 0.9.0 since that release.
+- Built on plumage 0.10.0, perch 0.10.0, magpie 0.10.0, wingspan 0.7.0, and raven-toml 0.9.0.
+
 ## 0.11.0 - 2026-12-15
 
 - Builds with Raven 3.13.0. No code changes.
