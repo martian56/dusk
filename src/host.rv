@@ -157,7 +157,7 @@ fun write_loop(ob: Outbox, child: Child) {
 class PluginProc {
     spec: PluginSpec
     root: str
-    child: Child
+    proc: Option[Child] = None
     // "running", "exited", "stopped", or "failed".
     state: str = "running"
     log: list[str] = []
@@ -174,7 +174,7 @@ class PluginProc {
 }
 
 fun start_plugin(spec: PluginSpec, root: str) -> PluginProc {
-    let p = PluginProc(spec: spec, root: root, child: Child(id: 0))
+    let p = PluginProc(spec: spec, root: root)
     p.launch()
     return p
 }
@@ -334,7 +334,30 @@ fun edits_of(v: JsonValue) -> list[Edit] {
 impl PluginProc {
     fun name(self) -> str = self.spec.name
 
-    fun alive(self) -> bool = self.child.id != 0 and self.child.running()
+    fun alive(self) -> bool {
+        match self.proc {
+            case Some(c) {
+                return c.running()
+            }
+            case None {
+                return false
+            }
+        }
+    }
+
+    fun kill_child(self) {
+        match self.proc {
+            case Some(c) {
+                if c.running() {
+                    let _ = c.kill()
+                }
+            }
+            case None {}
+        }
+    }
+
+    // Only called while the plugin is running, so the process exists.
+    fun cur(self) -> Child = self.proc.unwrap()
 
     // Waiting on an answer from the plugin.
     fun busy_waiting(self) -> bool = self.state == "running" and len(self.pending) > 0
@@ -349,7 +372,7 @@ impl PluginProc {
     fun launch(self) {
         match start(self.spec.command, self.spec.args) {
             case Ok(c) {
-                self.child = c
+                self.proc = Some(c)
                 self.state = "running"
                 self.started = now_millis()
                 self.close_outbox()
@@ -412,7 +435,10 @@ impl PluginProc {
             return false
         }
         self.restarts += 1
-        self.child.free()
+        match self.proc {
+            case Some(c) { c.free() }
+            case None {}
+        }
         self.launch()
         return self.state == "running"
     }
@@ -472,9 +498,7 @@ impl PluginProc {
     }
 
     fun fail(self, why: str) {
-        if self.child.id != 0 and self.child.running() {
-            let _ = self.child.kill()
-        }
+        self.kill_child()
         self.state = "failed"
         self.close_outbox()
         self.pending = {}
@@ -488,10 +512,10 @@ impl PluginProc {
         if self.state != "running" {
             return out
         }
-        for line in self.err.push(self.child.read_stderr()) {
+        for line in self.err.push(self.cur().read_stderr()) {
             self.note(line)
         }
-        let raw = self.child.read_stdout()
+        let raw = self.cur().read_stdout()
         if raw.byte_len() + self.out.buf.byte_len() >= MAX_INBOX {
             self.fail("flooding")
             for a in self.queued {
@@ -517,7 +541,7 @@ impl PluginProc {
             self.fail("flooding")
         }
         if self.state == "running" {
-            match self.child.poll() {
+            match self.cur().poll() {
                 case Some(code) { self.exited(code, out) }
                 case None {}
             }
@@ -540,10 +564,10 @@ impl PluginProc {
 
     fun exited(self, code: int, out: list[HostAction]) {
         // Whatever the process wrote before exiting still counts.
-        for line in self.out.push(self.child.read_stdout()) {
+        for line in self.out.push(self.cur().read_stdout()) {
             self.handle(line, out)
         }
-        for line in self.err.push(self.child.read_stderr()) {
+        for line in self.err.push(self.cur().read_stderr()) {
             self.note(line)
         }
         for id in self.pending.keys() {
@@ -679,12 +703,10 @@ impl PluginProc {
 
     // Wait until `end_ms` for the plugin to exit, then end it.
     fun finish_shutdown(self, end_ms: int) {
-        while now_millis() < end_ms and self.child.id != 0 and self.child.running() {
+        while now_millis() < end_ms and self.alive() {
             sleep_millis(10)
         }
-        if self.child.id != 0 and self.child.running() {
-            let _ = self.child.kill()
-        }
+        self.kill_child()
         self.state = "stopped"
         self.close_outbox()
         self.pending = {}
@@ -695,15 +717,11 @@ impl PluginProc {
         if self.state == "running" {
             self.request("shutdown", obj([]), now_millis())
             let end = now_millis() + 500
-            while now_millis() < end and self.child.running() {
+            while now_millis() < end and self.alive() {
                 sleep_millis(10)
             }
         }
-        if self.child.id != 0 {
-            if self.child.running() {
-                let _ = self.child.kill()
-            }
-        }
+        self.kill_child()
         self.state = "stopped"
         self.close_outbox()
         self.pending = {}
