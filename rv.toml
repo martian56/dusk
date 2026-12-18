@@ -1,14 +1,14 @@
 [package]
 name = "dusk"
-version = "0.13.0"
+version = "0.14.0"
 edition = "v3"
 
 [dependencies]
-"github.com/martian56/plumage" = "v0.11.0"
-"github.com/martian56/perch" = "v0.11.0"
-"github.com/martian56/wingspan" = "v0.8.0"
-"github.com/martian56/raven-toml" = "v0.10.0"
-"github.com/martian56/magpie" = "v0.11.0"
+"github.com/martian56/plumage" = "v0.12.0"
+"github.com/martian56/perch" = "v0.12.0"
+"github.com/martian56/wingspan" = "v0.9.0"
+"github.com/martian56/raven-toml" = "v0.11.0"
+"github.com/martian56/magpie" = "v0.12.0"
 
 [workspace]
 members = ["tests/fake-plugin"]

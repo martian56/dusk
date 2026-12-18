@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 - 2026-12-18
+
+- Builds with Raven 3.16.0. No code changes.
+- Built on plumage 0.12.0, perch 0.12.0, magpie 0.12.0, wingspan 0.9.0, and raven-toml 0.11.0.
+
 ## 0.13.0 - 2026-12-16
 
 - Builds with Raven 3.15.0. A plugin host no longer builds a placeholder `process.Child` before the plugin starts, since 3.15 gives `Child` a private field; it holds an `Option[Child]` instead.
